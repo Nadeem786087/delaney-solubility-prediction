@@ -1,0 +1,11 @@
+pandas==2.2.3
+numpy==2.3.5
+scipy==1.17.0
+scikit-learn==1.8.0
+tensorflow-cpu==2.20.0
+keras==3.16.0
+matplotlib
+seaborn
+jupyter
+keras-tuner==1.4.8
+rdkit==2026.9.3

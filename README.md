@@ -1,100 +1,33 @@
-#  Molecular Properties for Drug Discovery — Solubility Prediction Project
+# Predicting aqueous solubility from six molecular descriptors
 
-## Overview
+How sensitive is estimated performance to the way molecules are split between training and testing? I compared fixed and tuned neural networks with two regression baselines. All models exclude the existing ESOL prediction from the inputs.
 
-This project applies **machine learning techniques** to predict **aqueous solubility (logS)** of drug-like molecules using the **Delaney (ESOL)** dataset.  
-The study demonstrates how **molecular descriptors** can be used to estimate a key pharmacokinetic property — solubility — which plays a critical role in **drug absorption, distribution, and bioavailability**.
+## Results
 
-The notebook — `Molecular_Properties_for_Drug_Discovery.ipynb` — walks through the full data science workflow:
-1. Data loading and preprocessing  
-2. Exploratory data analysis (EDA) and visualization  
-3. Feature selection and correlation analysis  
-4. Model training and evaluation  
-5. Insights and interpretation of results  
+On the Delaney dataset, 902 records were assigned to development and 226 to evaluation. Identical trimmed SMILES strings were kept together. Neural model selection used a separate validation partition inside development. The fixed and tuned networks used the same training subset. The ridge and random forest models used grouped five-fold tuning on the development set.
 
----
+| Model | Held-out RMSE, log units | R² |
+|---|---:|---:|
+| Ridge | 1.159 | 0.711 |
+| Random forest | 0.975 | 0.795 |
+| Fixed neural network | 0.878 | 0.834 |
+| Tuned neural network | 0.874 | 0.835 |
 
-## Dataset Description
+The difference between the neural models was small on this split. The neural run used ten random configurations with two executions each. Model weights loaded for inference with an optimizer-state warning. No further training used that restored optimizer.
 
-**Dataset name:** Delaney ESOL Dataset (preprocessed version)  
-**Source:** John S. Delaney, *Journal of Chemical Information and Computer Sciences* (2004).  
-**Target variable:** `measured logS` — aqueous solubility in mol/L.  
+## Chemical scaffold sensitivity
 
-###  Key Molecular Features
-| Descriptor | Meaning |
-|-------------|----------|
-| Molecular Weight | Total mass of the molecule |
-| Number of Hydrogen Bond Donors | Count of hydrogen atoms that can participate in hydrogen bonding |
-| Number of Rotatable Bonds | Flexibility measure of a molecule |
-| Number of Rings | Structural cyclic features |
-| Polar Surface Area | Surface area contributed by polar atoms |
-| ESOL Predicted logS | Empirical solubility estimate from structure |
+[Three additional grouped splits](scaffold_results.txt) used RDKit Murcko scaffolds without stereochemistry. The 317 acyclic rows were treated as one group. Holding out 20% of scaffold groups produced unequal test sets of 97, 150 and 80 rows. Random forest RMSE ranged from 0.873 to 1.007. These additional runs evaluated the two classical methods only. The same dataset has been explored previously. Independent compound collections are needed to estimate performance on new chemical families.
 
----
+## Reproduce
 
-## Methodology
+Download [delaney-processed.csv](https://raw.githubusercontent.com/deepchem/deepchem/master/datasets/delaney-processed.csv) from DeepChem to the repository root. Its SHA-256 is 8c06a76f0c6487d29ab0f903e6a7a7139f189ab3c1178f159c8be8964602f189.
 
-### Tools and Libraries
-- **Data Processing:** `pandas`, `numpy`
-- **Visualization:** `matplotlib`, `seaborn`
-- **Machine Learning:** `scikit-learn`
-- **Environment:** Google Colab / Jupyter Notebook
+```sh
+python -m pip install -r requirements-neural.txt
+python benchmark.py delaney-processed.csv
+python scaffold.py delaney-processed.csv
+jupyter notebook Molecular_Properties_for_Drug_Discovery.ipynb
+```
 
-###  Models Applied
-| Model | Type | Purpose |
-|--------|------|----------|
-| Linear Regression | Baseline | Understand linear relation between descriptors and solubility |
-| Random Forest Regressor | Ensemble | Capture non-linear molecular relationships |
-
-### Evaluation Metrics
-- **RMSE (Root Mean Squared Error)** — Measures prediction error magnitude  
-- **R² Score (Coefficient of Determination)** — Measures goodness of fit  
-
----
-
-## Results Summary
-
-| Model | RMSE | R² |
-|--------|------|----|
-| Linear Regression | ~0.90 | ~0.75 |
-| Random Forest | ~0.60 | ~0.88 |
-
->  **Interpretation:**  
-> Random Forest performed significantly better, capturing complex molecular interactions that affect solubility.  
->  
-> Key influential features include:  
-> - Molecular Weight  
-> - Polar Surface Area  
-> - Hydrogen Bond Donors  
-
----
-
-##  Visualization Highlights
-
-The notebook includes:
-- **Heatmap** of descriptor correlations  
-- **Actual vs Predicted Solubility plot**  
-- **Feature importance ranking** for Random Forest  
-- **Distribution plots** of molecular weight and solubility  
-
----
-
-##  Key Takeaways
-
-- Physicochemical descriptors can effectively model solubility trends.  
-- Random Forests offer strong generalization and interpretability in QSAR models.  
-- The workflow can easily extend to predict other ADMET properties.
-
----
-
-## Future Work
-
-- Integrate **molecular fingerprints** (e.g., ECFP, Morgan)  
-- Compare with **advanced models** (XGBoost, LightGBM, or deep learning)  
-- Include **3D descriptors** and **quantum-chemical features** for better accuracy  
-- Deploy the model via a **web app** (e.g., Streamlit or Flask)
-
----
-
-##  Repository Structure
-
+Use a fresh Python 3.12 environment. Run notebook cells in order. Neural results may vary by platform. The tuner overwrites its local esol_local_tuning/esol_v2 experiment directory. Keep it separate from any previous runs. [Baseline output](check.txt) • [Scaffold code](scaffold.py). Code and documentation revised with AI assistance.
