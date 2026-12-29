@@ -1,100 +1,11 @@
-#  Molecular Properties for Drug Discovery — Solubility Prediction Project
+# Predicting aqueous solubility from six molecular descriptors
 
-## Overview
+Download [delaney-processed.csv](https://raw.githubusercontent.com/deepchem/deepchem/master/datasets/delaney-processed.csv) from DeepChem. SHA-256 8c06a76f0c6487d29ab0f903e6a7a7139f189ab3c1178f159c8be8964602f189. Run `python benchmark.py delaney-processed.csv`.
 
-This project applies **machine learning techniques** to predict **aqueous solubility (logS)** of drug-like molecules using the **Delaney (ESOL)** dataset.  
-The study demonstrates how **molecular descriptors** can be used to estimate a key pharmacokinetic property — solubility — which plays a critical role in **drug absorption, distribution, and bioavailability**.
+Of 1,128 rows, 902 were used for development and 226 for evaluation. The split keeps identical trimmed SMILES together. Five-fold grouped model selection on development data yielded test RMSE of 1.159 log units for ridge regression and 0.975 for random forest. Corresponding R² values were 0.711 and 0.795. Both models exclude the ESOL estimate from predictors.
 
-The notebook — `Molecular_Properties_for_Drug_Discovery.ipynb` — walks through the full data science workflow:
-1. Data loading and preprocessing  
-2. Exploratory data analysis (EDA) and visualization  
-3. Feature selection and correlation analysis  
-4. Model training and evaluation  
-5. Insights and interpretation of results  
+Grouping text strings does not establish chemical independence. Canonicalise structures and use scaffold groups to test performance on new chemical families. The revised neural notebook uses a separate validation split and has not been rerun. Keep its results separate from these baselines.
 
----
+## Reproduce the analysis
 
-## Dataset Description
-
-**Dataset name:** Delaney ESOL Dataset (preprocessed version)  
-**Source:** John S. Delaney, *Journal of Chemical Information and Computer Sciences* (2004).  
-**Target variable:** `measured logS` — aqueous solubility in mol/L.  
-
-###  Key Molecular Features
-| Descriptor | Meaning |
-|-------------|----------|
-| Molecular Weight | Total mass of the molecule |
-| Number of Hydrogen Bond Donors | Count of hydrogen atoms that can participate in hydrogen bonding |
-| Number of Rotatable Bonds | Flexibility measure of a molecule |
-| Number of Rings | Structural cyclic features |
-| Polar Surface Area | Surface area contributed by polar atoms |
-| ESOL Predicted logS | Empirical solubility estimate from structure |
-
----
-
-## Methodology
-
-### Tools and Libraries
-- **Data Processing:** `pandas`, `numpy`
-- **Visualization:** `matplotlib`, `seaborn`
-- **Machine Learning:** `scikit-learn`
-- **Environment:** Google Colab / Jupyter Notebook
-
-###  Models Applied
-| Model | Type | Purpose |
-|--------|------|----------|
-| Linear Regression | Baseline | Understand linear relation between descriptors and solubility |
-| Random Forest Regressor | Ensemble | Capture non-linear molecular relationships |
-
-### Evaluation Metrics
-- **RMSE (Root Mean Squared Error)** — Measures prediction error magnitude  
-- **R² Score (Coefficient of Determination)** — Measures goodness of fit  
-
----
-
-## Results Summary
-
-| Model | RMSE | R² |
-|--------|------|----|
-| Linear Regression | ~0.90 | ~0.75 |
-| Random Forest | ~0.60 | ~0.88 |
-
->  **Interpretation:**  
-> Random Forest performed significantly better, capturing complex molecular interactions that affect solubility.  
->  
-> Key influential features include:  
-> - Molecular Weight  
-> - Polar Surface Area  
-> - Hydrogen Bond Donors  
-
----
-
-##  Visualization Highlights
-
-The notebook includes:
-- **Heatmap** of descriptor correlations  
-- **Actual vs Predicted Solubility plot**  
-- **Feature importance ranking** for Random Forest  
-- **Distribution plots** of molecular weight and solubility  
-
----
-
-##  Key Takeaways
-
-- Physicochemical descriptors can effectively model solubility trends.  
-- Random Forests offer strong generalization and interpretability in QSAR models.  
-- The workflow can easily extend to predict other ADMET properties.
-
----
-
-## Future Work
-
-- Integrate **molecular fingerprints** (e.g., ECFP, Morgan)  
-- Compare with **advanced models** (XGBoost, LightGBM, or deep learning)  
-- Include **3D descriptors** and **quantum-chemical features** for better accuracy  
-- Deploy the model via a **web app** (e.g., Streamlit or Flask)
-
----
-
-##  Repository Structure
-
+Use Python 3.12 and run `python -m pip install -r requirements-checks.txt` before the benchmark. See [the recorded output](check.txt). To run [Molecular_Properties_for_Drug_Discovery.ipynb](Molecular_Properties_for_Drug_Discovery.ipynb), add Jupyter, TensorFlow, seaborn and matplotlib and keras-tuner. Run all cells in order with a fresh kernel. The original notebook used test data during model selection. No new neural performance is claimed.
