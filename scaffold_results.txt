@@ -1,0 +1,10 @@
+Acyclic records 317
+Rows 1128 train 1031 test 97 scaffolds 269
+Pipeline {'ridge__alpha': 100} CV RMSE 1.279 | test RMSE 1.266 | test R2 0.575
+RandomForestRegressor {'min_samples_leaf': 6} CV RMSE 1.158 | test RMSE 1.007 | test R2 0.731
+Rows 1128 train 978 test 150 scaffolds 269
+Pipeline {'ridge__alpha': 100} CV RMSE 1.329 | test RMSE 1.025 | test R2 0.642
+RandomForestRegressor {'min_samples_leaf': 3} CV RMSE 1.143 | test RMSE 0.873 | test R2 0.740
+Rows 1128 train 1048 test 80 scaffolds 269
+Pipeline {'ridge__alpha': 100} CV RMSE 1.293 | test RMSE 1.229 | test R2 0.570
+RandomForestRegressor {'min_samples_leaf': 3} CV RMSE 1.119 | test RMSE 0.894 | test R2 0.773
